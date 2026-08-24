@@ -1,67 +1,57 @@
-# --- Python ---
+# ---- Python ----
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
+.eggs/
 
-# --- Virtual environments ---
+# ---- Virtual Environments ----
 venv/
 .venv/
 env/
 ENV/
-env.bak/
-venv.bak/
 
-# --- Environment variables ---
+# ---- Environment Variables ----
 .env
 .env.local
-.env.*.local
+*.env.backup
 
-# --- Flask ---
-instance/
-.webassets-cache
-
-# --- Data / logs (runtime generated) ---
-data/*.json
-!data/.gitkeep
+# ---- Logs ----
 logs/
 *.log
 
-# --- VS Code ---
-.vscode/*
-!.vscode/settings.json
-!.vscode/launch.json
-!.vscode/extensions.json
-*.code-workspace
+# ---- SQLite Database ----
+*.db
+*.sqlite
+*.sqlite3
 
-# --- OS ---
+# ---- Uploaded Documents ----
+uploads/
+!uploads/.gitkeep
+
+# ---- Vector Database Data ----
+chroma_data/
+qdrant_data/
+*.index
+
+# ---- OS Files ----
 .DS_Store
 Thumbs.db
 
-# --- Testing / coverage ---
+# ---- IDE ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# ---- Testing ----
 .pytest_cache/
 .coverage
 htmlcov/
-.tox/
-.mypy_cache/
-.ruff_cache/
 
-# --- Misc ---
-*.bak
-*.tmp
+# ---- Distribution / packaging ----
+*.egg

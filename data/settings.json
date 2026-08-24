@@ -1,0 +1,9 @@
+{
+  "theme": "dark",
+  "default_model": "gpt-4o-mini",
+  "default_temperature": 0.7,
+  "system_prompt": "You are a helpful, concise AI assistant embedded inside an analytics dashboard.",
+  "display_name": "Alex Morgan",
+  "email": "alex.morgan@example.com",
+  "role": "AI Solutions Architect"
+}

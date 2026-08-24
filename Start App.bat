@@ -3,9 +3,9 @@ setlocal enabledelayedexpansion
 title AI Dashboard - Startup
 cd /d "%~dp0"
 
-echo ============================================================
-echo   AI Dashboard - Startup Script (Windows)
-echo ============================================================
+echo =====================================================================
+echo   AI Dashboard - Startup Script (Windows) (Was made by Oleh Datsyk)
+echo =====================================================================
 echo.
 
 REM ------------------------------------------------------------

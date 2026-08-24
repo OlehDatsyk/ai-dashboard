@@ -48,7 +48,7 @@
     input.value = "";
     input.disabled = true;
 
-    const thinking = appendMessage("assistant", "Thinking…");
+    const thinking = appendMessage("assistant", "Thinking...");
 
     try {
       const res = await fetch("/api/ai/chat", {

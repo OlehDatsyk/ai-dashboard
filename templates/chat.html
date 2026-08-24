@@ -84,7 +84,7 @@
         </div>
       </div>
       <form class="composer" id="chatForm">
-        <textarea id="chatInput" placeholder="Message the assistant…" rows="2" {{ 'disabled' if not ai_configured else '' }}></textarea>
+        <textarea id="chatInput" placeholder="Message the assistant..." rows="2" {{ 'disabled' if not ai_configured else '' }}></textarea>
         <button type="submit" class="btn btn-primary" {{ 'disabled' if not ai_configured else '' }}>Send</button>
       </form>
     </div>
@@ -92,7 +92,7 @@
     <div class="tab-panel hidden" data-tab-panel="playground">
       <div class="field">
         <span>Prompt</span>
-        <textarea id="playgroundInput" rows="8" placeholder="Write or paste a prompt to test…" {{ 'disabled' if not ai_configured else '' }}></textarea>
+        <textarea id="playgroundInput" rows="8" placeholder="Write or paste a prompt to test..." {{ 'disabled' if not ai_configured else '' }}></textarea>
       </div>
       <div class="playground-actions">
         <label class="checkbox-field">

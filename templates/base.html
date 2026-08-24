@@ -77,7 +77,7 @@
 
         <div class="topbar-search">
           <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input type="text" placeholder="Search prompts, activity, settings…" aria-label="Search" />
+          <input type="text" placeholder="Search prompts, activity, settings..." aria-label="Search" />
         </div>
 
         <div class="topbar-actions">
@@ -150,7 +150,7 @@
         </div>
       </div>
       <form class="chat-widget-input" id="chatWidgetForm">
-        <input type="text" id="chatWidgetInput" placeholder="Type a message…" autocomplete="off" {{ 'disabled' if not ai_configured else '' }} />
+        <input type="text" id="chatWidgetInput" placeholder="Type a message..." autocomplete="off" {{ 'disabled' if not ai_configured else '' }} />
         <button type="submit" class="icon-btn primary" aria-label="Send message" {{ 'disabled' if not ai_configured else '' }}>
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 12l16-8-6 8 6 8-16-8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
         </button>

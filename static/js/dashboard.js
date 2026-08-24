@@ -43,7 +43,7 @@
   loadSidebarUsage();
 
   // =====================================================================
-  // DASHBOARD PAGE — most used prompts
+  // DASHBOARD PAGE - most used prompts
   // =====================================================================
   const mostUsedList = document.getElementById("mostUsedPrompts");
   if (mostUsedList) {
@@ -59,7 +59,7 @@
             (item) => `
             <li>
               <span class="prompt-snippet" title="${escapeHtml(item.prompt)}">${escapeHtml(item.prompt)}</span>
-              <span class="prompt-count">${item.count}×</span>
+              <span class="prompt-count">${item.count}x</span>
             </li>`
           )
           .join("");
@@ -80,7 +80,7 @@
       const payload = Object.fromEntries(formData.entries());
       const btn = profileForm.querySelector("button[type=submit]");
       const original = btn.textContent;
-      btn.textContent = "Saving…";
+      btn.textContent = "Saving...";
       btn.disabled = true;
       try {
         await fetch("/api/settings", {
@@ -114,7 +114,7 @@
       payload.default_temperature = parseFloat(payload.default_temperature);
       const btn = aiSettingsForm.querySelector("button[type=submit]");
       const original = btn.textContent;
-      btn.textContent = "Saving…";
+      btn.textContent = "Saving...";
       btn.disabled = true;
       try {
         await fetch("/api/settings", {
@@ -138,7 +138,7 @@
   // CHAT & PLAYGROUND PAGE
   // =====================================================================
   const conversation = document.getElementById("conversation");
-  if (!conversation) return; // Not on the chat page — stop here.
+  if (!conversation) return; // Not on the chat page - stop here.
 
   const state = {
     chatHistory: [],
@@ -319,7 +319,7 @@
 
   async function sendChatNonStreaming(userText) {
     const settings = currentSettings();
-    const { textEl } = appendChatBubble("assistant", "Thinking…");
+    const { textEl } = appendChatBubble("assistant", "Thinking...");
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
@@ -415,8 +415,8 @@
     const jsonMode = jsonModeToggle.checked;
 
     runPlaygroundBtn.disabled = true;
-    runPlaygroundBtn.textContent = "Running…";
-    outputRendered.innerHTML = '<p class="output-placeholder">Waiting for response…</p>';
+    runPlaygroundBtn.textContent = "Running...";
+    outputRendered.innerHTML = '<p class="output-placeholder">Waiting for response...</p>';
 
     try {
       const res = await fetch("/api/ai/playground", {
