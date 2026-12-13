@@ -1,5 +1,9 @@
 # AI Dashboard
 
+> **Live demo:** [ai-dashboard-xq43.onrender.com](https://ai-dashboard-xq43.onrender.com) · **Repository:** [OlehDatsyk/ai-dashboard](https://github.com/OlehDatsyk/ai-dashboard)
+>
+> Hosted on Render's free plan, so the first visit after a quiet spell can take up to a minute while the service wakes up.
+
 A production-ready, self-hosted **AI analytics admin dashboard** built with Flask and the OpenAI Responses API. It combines a modern SaaS-style admin UI (stat cards, charts, activity timeline, notifications, settings) with a full **AI Chat & Prompt Playground**: streaming chat, saved/favorite prompts, structured JSON output, and live usage analytics (tokens, cost, response time).
 
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
