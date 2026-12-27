@@ -122,6 +122,16 @@ def chat_page():
 # ---------------------------------------------------------------------------
 # Dashboard API
 # ---------------------------------------------------------------------------
+MAX_CHART_DAYS = 365
+MAX_LIST_LIMIT = 100
+
+
+def _int_arg(name: str, default: int, maximum: int) -> int:
+    """A positive integer query argument, clamped to 1..maximum."""
+    value = request.args.get(name, default=default, type=int)
+    return min(max(value, 1), maximum)
+
+
 @app.route("/api/dashboard/summary")
 def api_dashboard_summary():
     return jsonify(analytics_engine.summary())
@@ -129,25 +139,25 @@ def api_dashboard_summary():
 
 @app.route("/api/dashboard/charts/requests")
 def api_chart_requests():
-    days = request.args.get("days", default=14, type=int)
+    days = _int_arg("days", 14, MAX_CHART_DAYS)
     return jsonify(analytics_engine.requests_over_time(days=days))
 
 
 @app.route("/api/dashboard/charts/tokens")
 def api_chart_tokens():
-    days = request.args.get("days", default=14, type=int)
+    days = _int_arg("days", 14, MAX_CHART_DAYS)
     return jsonify(analytics_engine.token_usage_over_time(days=days))
 
 
 @app.route("/api/dashboard/charts/costs")
 def api_chart_costs():
-    days = request.args.get("days", default=14, type=int)
+    days = _int_arg("days", 14, MAX_CHART_DAYS)
     return jsonify(analytics_engine.cost_over_time(days=days))
 
 
 @app.route("/api/dashboard/charts/response-times")
 def api_chart_response_times():
-    days = request.args.get("days", default=14, type=int)
+    days = _int_arg("days", 14, MAX_CHART_DAYS)
     return jsonify(analytics_engine.response_times(days=days))
 
 
@@ -158,13 +168,13 @@ def api_chart_categories():
 
 @app.route("/api/dashboard/activity")
 def api_dashboard_activity():
-    limit = request.args.get("limit", default=10, type=int)
+    limit = _int_arg("limit", 10, MAX_LIST_LIMIT)
     return jsonify(analytics_engine.recent_activity(limit=limit))
 
 
 @app.route("/api/dashboard/most-used-prompts")
 def api_most_used_prompts():
-    limit = request.args.get("limit", default=5, type=int)
+    limit = _int_arg("limit", 5, MAX_LIST_LIMIT)
     return jsonify(analytics_engine.most_used_prompts(limit=limit))
 
 
