@@ -33,6 +33,10 @@ logs/
 uploads/
 !uploads/.gitkeep
 
+# ---- Local app data (created on first run from built-in defaults) ----
+data/*
+!data/.gitkeep
+
 # ---- Vector Database Data ----
 chroma_data/
 qdrant_data/
