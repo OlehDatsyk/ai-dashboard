@@ -73,6 +73,11 @@ class AIService:
     # Helpers
     # ------------------------------------------------------------------
     @staticmethod
+    def _latest_user_message(messages: list[ChatMessage]) -> str:
+        """The message this request answers (the last user turn), for analytics."""
+        return next((m.content for m in reversed(messages) if m.role == "user"), "")
+
+    @staticmethod
     def _to_input(messages: Iterable[ChatMessage]) -> list[dict[str, str]]:
         return [{"role": m.role, "content": m.content} for m in messages]
 
@@ -117,7 +122,7 @@ class AIService:
         temperature = config.default_temperature if temperature is None else temperature
         start = time.perf_counter()
 
-        prompt_preview = next((m.content for m in messages if m.role == "user"), "")
+        prompt_preview = self._latest_user_message(messages)
         fallback_prompt_tokens = sum(estimate_tokens(m.content) for m in messages)
 
         try:
@@ -185,7 +190,7 @@ class AIService:
         model = model or config.default_model
         temperature = config.default_temperature if temperature is None else temperature
         start = time.perf_counter()
-        prompt_preview = next((m.content for m in messages if m.role == "user"), "")
+        prompt_preview = self._latest_user_message(messages)
         fallback_prompt_tokens = sum(estimate_tokens(m.content) for m in messages)
 
         full_text: list[str] = []
