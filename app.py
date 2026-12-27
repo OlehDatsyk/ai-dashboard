@@ -186,6 +186,56 @@ def api_read_all_notifications():
 
 
 # ---------------------------------------------------------------------------
+# Request bodies
+# ---------------------------------------------------------------------------
+NOT_AN_OBJECT = ({"error": "Request body must be a JSON object."}, 400)
+
+# Fields a client may change, and their types. Anything else in the body is
+# ignored, so a request can't rename a record's id or store values the pages
+# can't render.
+PROMPT_FIELDS = {"title": str, "content": str, "category": str, "favorite": bool}
+SETTINGS_FIELDS = {
+    "theme": str,
+    "default_model": str,
+    "default_temperature": float,
+    "system_prompt": str,
+    "display_name": str,
+    "email": str,
+    "role": str,
+}
+REQUIRED_TEXT = {"title", "content"}
+
+
+def _json_object() -> dict | None:
+    """The request's JSON body if it is an object, else None."""
+    payload = request.get_json(force=True, silent=True)
+    return payload if isinstance(payload, dict) else None
+
+
+def _clean_updates(payload: dict, fields: dict[str, type]) -> tuple[dict, str | None]:
+    """Keep the known fields of `payload`, checked and stripped; return (updates, error)."""
+    updates = {}
+    for name, kind in fields.items():
+        value = payload.get(name)
+        if value is None:
+            continue
+        if kind is float:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                return {}, f"'{name}' must be a number."
+            if name == "default_temperature" and not 0 <= value <= 2:
+                return {}, "'default_temperature' must be between 0 and 2."
+            value = float(value)
+        elif not isinstance(value, kind):
+            return {}, f"'{name}' must be a {'boolean' if kind is bool else 'string'}."
+        elif kind is str:
+            value = value.strip()
+            if not value and name in REQUIRED_TEXT:
+                return {}, f"'{name}' cannot be empty."
+        updates[name] = value
+    return updates, None
+
+
+# ---------------------------------------------------------------------------
 # AI API
 # ---------------------------------------------------------------------------
 def _parse_history(payload: dict) -> list[ChatMessage]:
@@ -193,7 +243,10 @@ def _parse_history(payload: dict) -> list[ChatMessage]:
     system_prompt = payload.get("system_prompt")
     if system_prompt:
         messages.append(ChatMessage(role="system", content=system_prompt))
-    for item in payload.get("history", []):
+    history = payload.get("history")
+    for item in history if isinstance(history, list) else []:
+        if not isinstance(item, dict):
+            continue
         role = item.get("role")
         content = item.get("content", "")
         if role in {"user", "assistant"} and content:
@@ -209,7 +262,9 @@ def api_ai_chat():
     if not ai_service.is_configured:
         return jsonify({"error": "OPENAI_API_KEY is not configured on the server."}), 400
 
-    payload = request.get_json(force=True) or {}
+    payload = _json_object()
+    if payload is None:
+        return NOT_AN_OBJECT
     messages = _parse_history(payload)
     if not messages:
         return jsonify({"error": "No message provided."}), 400
@@ -241,7 +296,9 @@ def api_ai_chat_stream():
     if not ai_service.is_configured:
         return jsonify({"error": "OPENAI_API_KEY is not configured on the server."}), 400
 
-    payload = request.get_json(force=True) or {}
+    payload = _json_object()
+    if payload is None:
+        return NOT_AN_OBJECT
     messages = _parse_history(payload)
     if not messages:
         return jsonify({"error": "No message provided."}), 400
@@ -267,9 +324,11 @@ def api_ai_playground():
     if not ai_service.is_configured:
         return jsonify({"error": "OPENAI_API_KEY is not configured on the server."}), 400
 
-    payload = request.get_json(force=True) or {}
-    prompt = payload.get("prompt", "")
-    if not prompt.strip():
+    payload = _json_object()
+    if payload is None:
+        return NOT_AN_OBJECT
+    prompt = payload.get("prompt")
+    if not isinstance(prompt, str) or not prompt.strip():
         return jsonify({"error": "Prompt is required."}), 400
 
     messages = []
@@ -316,24 +375,32 @@ def api_list_prompts():
 
 @app.route("/api/prompts", methods=["POST"])
 def api_create_prompt():
-    payload = request.get_json(force=True) or {}
-    title = (payload.get("title") or "").strip()
-    content = (payload.get("content") or "").strip()
-    if not title or not content:
+    payload = _json_object()
+    if payload is None:
+        return NOT_AN_OBJECT
+    fields, error = _clean_updates(payload, PROMPT_FIELDS)
+    if error:
+        return jsonify({"error": error}), 400
+    if not fields.get("title") or not fields.get("content"):
         return jsonify({"error": "Both title and content are required."}), 400
     prompt = dashboard_service.create_prompt(
-        title=title,
-        content=content,
-        category=payload.get("category", "general"),
-        favorite=bool(payload.get("favorite", False)),
+        title=fields["title"],
+        content=fields["content"],
+        category=fields.get("category") or "general",
+        favorite=fields.get("favorite", False),
     )
     return jsonify(prompt), 201
 
 
 @app.route("/api/prompts/<prompt_id>", methods=["PATCH"])
 def api_update_prompt(prompt_id: str):
-    payload = request.get_json(force=True) or {}
-    prompt = dashboard_service.update_prompt(prompt_id, **payload)
+    payload = _json_object()
+    if payload is None:
+        return NOT_AN_OBJECT
+    updates, error = _clean_updates(payload, PROMPT_FIELDS)
+    if error:
+        return jsonify({"error": error}), 400
+    prompt = dashboard_service.update_prompt(prompt_id, **updates)
     if not prompt:
         return jsonify({"error": "Prompt not found."}), 404
     return jsonify(prompt)
@@ -365,8 +432,13 @@ def api_get_settings():
 
 @app.route("/api/settings", methods=["POST"])
 def api_update_settings():
-    payload = request.get_json(force=True) or {}
-    settings = dashboard_service.update_settings(**payload)
+    payload = _json_object()
+    if payload is None:
+        return NOT_AN_OBJECT
+    updates, error = _clean_updates(payload, SETTINGS_FIELDS)
+    if error:
+        return jsonify({"error": error}), 400
+    settings = dashboard_service.update_settings(**updates)
     return jsonify(settings)
 
 
