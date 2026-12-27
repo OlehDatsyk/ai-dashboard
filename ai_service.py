@@ -216,6 +216,10 @@ class AIService:
             logger.exception("OpenAI streaming request failed")
             yield f"data: {json.dumps({'error': str(exc)})}\n\n"
         finally:
+            # Runs even when the client disconnects and the generator is
+            # closed mid-stream, so the request is still recorded. It must
+            # not yield: a closed generator can't, and Python raises
+            # "generator ignored GeneratorExit" if it tries.
             elapsed_ms = int((time.perf_counter() - start) * 1000)
             text = "".join(full_text)
             if not prompt_tokens and not completion_tokens:
@@ -230,7 +234,7 @@ class AIService:
                 prompt_preview=prompt_preview,
                 success=success,
             )
-            yield f"data: {json.dumps({'done': True, 'prompt_tokens': prompt_tokens, 'completion_tokens': completion_tokens, 'response_time_ms': elapsed_ms})}\n\n"
+        yield f"data: {json.dumps({'done': True, 'prompt_tokens': prompt_tokens, 'completion_tokens': completion_tokens, 'response_time_ms': elapsed_ms})}\n\n"
 
 
 ai_service = AIService()
